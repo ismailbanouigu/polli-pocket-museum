@@ -1,0 +1,40 @@
+{
+  "title": "Impossible Weather",
+  "subtitle": "Forecasts from worlds that never were",
+  "intro": "Four field reports document weather that behaves less like physics and more like memory. Walk slowly; every climate leaves evidence.",
+  "palette": {
+    "paper": "#ede5d2",
+    "ink": "#17201e",
+    "accent": "#b54d35"
+  },
+  "exhibits": [
+    {
+      "title": "The Rain That Remembers",
+      "date": "Archive 01 · Monsoon of 2084",
+      "label": "Each drop repeats a sound it heard while it was ocean. Roofs become orchestras at dusk: whale calls, propellers, arguments from distant docks. Citizens carry copper bowls to collect a particular voice before the storm moves on.",
+      "image": "assets/01-rain.png",
+      "alt": "A coastal city in copper rain, with bowls catching glowing drops beneath dark teal clouds."
+    },
+    {
+      "title": "A Portable Sunset",
+      "date": "Archive 02 · Latitude unknown",
+      "label": "At this latitude, evening condenses into a warm orange fog that can be folded and stored. Surveyors carried jars of it into winter settlements, where opening one briefly painted every shadow gold.",
+      "image": "assets/02-sunset.png",
+      "alt": "Surveyors in pale coats fold luminous orange mist into glass jars on a cold plain."
+    },
+    {
+      "title": "The Upward Snow",
+      "date": "Archive 03 · First thaw",
+      "label": "Snow leaves the ground in spring and returns to the clouds flake by flake. Children write wishes on the drifts before the ascent. Meteorologists insist the clouds grow heavier with secrets, though no instrument can confirm it.",
+      "image": "assets/03-snow.png",
+      "alt": "White snowflakes rise from a blue valley toward towering clouds while children watch from a ridge."
+    },
+    {
+      "title": "Borrowed Thunder",
+      "date": "Archive 04 · Quiet season",
+      "label": "Thunder arrives weeks before its lightning and is stored in ceramic towers. During festivals the city releases one measured crack at a time, keeping the final rumble for the moment the lanterns lift.",
+      "image": "assets/04-thunder.png",
+      "alt": "Tall ceramic towers hold violet thunder above a night festival filled with paper lanterns."
+    }
+  ]
+}

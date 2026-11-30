@@ -1,0 +1,10 @@
+{
+  "name": "polli-pocket-museum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:example": "node scripts/build-museum.mjs examples/impossible-weather/museum.json examples/impossible-weather/index.html",
+    "test": "node --test"
+  }
+}
