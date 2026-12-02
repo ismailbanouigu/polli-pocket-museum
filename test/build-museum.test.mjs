@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildMuseum } from "../scripts/build-museum.mjs";
 
 const museum = (image) => ({
@@ -43,4 +44,21 @@ test("rejects collections outside the three-to-six exhibit contract", async () =
         buildMuseum(join(root, "museum.json"), join(root, "index.html")),
         /between 3 and 6/,
     );
+});
+
+test("resolves image URLs relative to the generated HTML", async () => {
+    const root = await mkdtemp(join(tmpdir(), "pocket-museum-"));
+    const assets = join(root, "assets");
+    await mkdir(assets);
+    const image = join(assets, "plate #1.png");
+    await writeFile(image, "image");
+    const config = join(root, "museum.json");
+    await writeFile(config, JSON.stringify(museum("assets\\plate #1.png")));
+
+    const output = join(root, "view", "index.html");
+    await buildMuseum(config, output);
+    const html = await readFile(output, "utf8");
+    const src = html.match(/<img id="art" src="([^"]+)"/)?.[1];
+    assert.equal(src, "../assets/plate%20%231.png");
+    assert.equal(fileURLToPath(new URL(src, pathToFileURL(output))), image);
 });

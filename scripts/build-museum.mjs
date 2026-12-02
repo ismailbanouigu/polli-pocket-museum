@@ -1,5 +1,5 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const requiredText = (value, field) => {
@@ -27,6 +27,8 @@ const escapeHtml = (value) =>
 export async function buildMuseum(configPath, outputPath) {
     const absoluteConfig = resolve(configPath);
     const root = dirname(absoluteConfig);
+    const absoluteOutput = resolve(outputPath);
+    const outputDirectory = dirname(absoluteOutput);
     const museum = JSON.parse(await readFile(absoluteConfig, "utf8"));
     const title = requiredText(museum.title, "title");
     const subtitle = requiredText(museum.subtitle, "subtitle");
@@ -37,20 +39,27 @@ export async function buildMuseum(configPath, outputPath) {
 
     const exhibits = await Promise.all(
         museum.exhibits.map(async (exhibit, index) => {
-            const image = requiredText(exhibit.image, `exhibits[${index}].image`);
-            if (isAbsolute(image)) {
+            const image = requiredText(exhibit.image, `exhibits[${index}].image`).replaceAll("\\", "/");
+            if (isAbsolute(image) || /^[a-z]:/i.test(image)) {
                 throw new Error(`exhibits[${index}].image must be a relative path`);
             }
             const absoluteImage = resolve(root, image);
-            if (relative(root, absoluteImage).startsWith("..")) {
+            const relativeImage = relative(root, absoluteImage);
+            if (relativeImage === ".." || relativeImage.startsWith(`..${sep}`) || isAbsolute(relativeImage)) {
                 throw new Error(`exhibits[${index}].image must stay inside the museum folder`);
             }
-            await access(absoluteImage);
+            if (!(await stat(absoluteImage)).isFile()) {
+                throw new Error(`exhibits[${index}].image must point to a file`);
+            }
+            const imageFromOutput = relative(outputDirectory, absoluteImage);
+            if (isAbsolute(imageFromOutput)) {
+                throw new Error("The museum output must be on the same drive as its images");
+            }
             return {
                 title: requiredText(exhibit.title, `exhibits[${index}].title`),
                 date: requiredText(exhibit.date, `exhibits[${index}].date`),
                 label: requiredText(exhibit.label, `exhibits[${index}].label`),
-                image: image.replaceAll("\\", "/"),
+                image: imageFromOutput.split(sep).map(encodeURIComponent).join("/"),
                 alt: requiredText(exhibit.alt, `exhibits[${index}].alt`),
             };
         }),
@@ -93,8 +102,7 @@ const exhibits=JSON.parse(document.getElementById("museum-data").textContent);le
 </body>
 </html>`;
 
-    const absoluteOutput = resolve(outputPath);
-    await mkdir(dirname(absoluteOutput), { recursive: true });
+    await mkdir(outputDirectory, { recursive: true });
     await writeFile(absoluteOutput, html);
     return { exhibits: exhibits.length, output: absoluteOutput };
 }
